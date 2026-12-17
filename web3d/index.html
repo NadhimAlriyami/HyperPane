@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3DView</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ LEFT: TEXTURES ============ -->
+  <aside id="left" class="panel">
+    <div class="panel-head">
+      <button class="icon-btn" id="btnMenu" title="Menu"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      <span class="panel-title">Textures</span>
+      <button class="icon-btn right" id="btnReloadTex" title="Re-scan folder and reload textures (R)"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5"/></svg></button>
+    </div>
+    <div id="menu" class="menu hidden">
+      <button data-act="open">Open File…<kbd>Ctrl+O</kbd></button>
+      <button data-act="folder">Load Folder…<kbd>Ctrl+Shift+O</kbd></button>
+      <div class="menu-sep"></div>
+      <div class="menu-label">Recent</div>
+      <div id="recentList"></div>
+      <div class="menu-sep"></div>
+      <button data-act="screenshot">Save Screenshot…<kbd>Ctrl+S</kbd></button>
+      <button data-act="sheet">Export Turnaround Sheet…<kbd>Ctrl+Shift+S</kbd></button>
+      <button data-act="resetAll">Restore all settings to defaults</button>
+      <button data-act="assoc">Set as default viewer for .fbx / .obj</button>
+      <button data-act="unassoc">Remove file association</button>
+      <div class="menu-sep"></div>
+      <button data-act="shortcuts">Keyboard shortcuts</button>
+      <button data-act="about">About 3DView</button>
+    </div>
+    <div class="folder-box" id="folderBox" title="">Folder: —</div>
+    <div class="row-sel hidden" id="setRow">
+      <label>Texture set</label>
+      <select id="texSetSel"></select>
+    </div>
+    <p class="hint" id="texHint">Auto-detected texture maps from your local folder.</p>
+    <div id="texList" class="tex-list"></div>
+    <div class="left-foot">
+      <label class="chk" title="Reload automatically when texture files change on disk (e.g. re-export from Substance Painter)"><input type="checkbox" id="chkLive" checked><span>Live reload on file change</span></label>
+      <button class="btn wide" id="btnLoadFolder"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Load Folder</button>
+    </div>
+  </aside>
+
+  <!-- ============ CENTER: VIEWPORT ============ -->
+  <main id="center">
+    <div id="viewport">
+      <canvas id="gl"></canvas>
+      <canvas id="gizmo" width="120" height="120" title="Click an axis to snap the view (Numpad 1/3/7, Ctrl for opposite side)"></canvas>
+      <div id="camInfo" class="overlay-card">
+        <div class="oc-title"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5v11"/></svg><span id="ciMode">Orbit Camera</span></div>
+        <div>Triangles: <span id="ciTris">0</span></div>
+        <div>FOV: <span id="ciFov">35°</span></div>
+        <div>Light: <span id="ciLight">140° / 45°</span></div>
+      </div>
+      <div id="viewMode" class="overlay-select">
+        <select id="viewModeSel" title="Viewport channel">
+          <option value="lit">Lit (PBR)</option>
+          <option value="albedo">Albedo</option>
+          <option value="normal">Normal map</option>
+          <option value="roughness">Roughness</option>
+          <option value="metallic">Metallic</option>
+          <option value="ao">Ambient Occlusion</option>
+          <option value="geonormal">Mesh normals</option>
+          <option value="uv">UV checker</option>
+          <option value="matid">Material ID</option>
+        </select>
+        <select id="animSel" class="hidden" title="Animation"></select>
+        <button class="icon-btn hidden" id="btnPlay" title="Play / pause animation (Space)"><svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z"/></svg></button>
+      </div>
+      <div id="empty" class="empty">
+        <div class="empty-icon"><img src="logo.png" alt=""></div>
+        <h2>Drop an FBX, OBJ, GLB or .blend here</h2>
+        <p>Textures in the same folder (and texture subfolders) are detected automatically.</p>
+        <div class="empty-btns">
+          <button class="btn accent" data-act="open">Open File</button>
+          <button class="btn" data-act="folder">Load Folder</button>
+        </div>
+        <div class="empty-credit">3DView 1.0 · by Nadhim Al.riyami</div>
+      </div>
+      <div id="dropHint" class="drop-hint hidden"><div>Drop to load</div></div>
+      <div id="loading" class="loading hidden"><div class="spinner"></div><span id="loadingText">Loading…</span></div>
+      <div id="toolbar" class="toolbar">
+        <button class="tb" data-tool="orbit" title="Orbit (left-drag)"><svg viewBox="0 0 20 20"><path d="M10 3a7 3 0 1 0 .01 0M15 5.5l1.8-.6-.4 1.9"/><circle cx="10" cy="10" r="1.6"/></svg></button>
+        <button class="tb" data-tool="pan" title="Pan (left-drag in this mode · right/middle-drag always)"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2l-2 2M10 2l2 2M10 18l-2-2M10 18l2-2M2 10l2-2M2 10l2 2M18 10l-2-2M18 10l-2 2"/></svg></button>
+        <button class="tb" data-act="frame" title="Frame model (F)"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><rect x="7" y="7" width="6" height="6" rx="1"/></svg></button>
+        <div class="tb-sep"></div>
+        <button class="tb toggle" data-toggle="wire" title="Wireframe overlay (Z)"><svg viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3zM3 6l7 3 7-3M10 9v8M3 14l7-5 7 5"/></svg></button>
+        <button class="tb toggle" data-toggle="cull" title="Backface culling (B)"><svg viewBox="0 0 20 20"><path d="M4 5h9v9H4z"/><path d="M7 2h9v9" stroke-dasharray="2 1.6"/></svg></button>
+        <button class="tb toggle" data-toggle="grid" title="Ground grid (G)"><svg viewBox="0 0 20 20"><path d="M2 13l8-4 8 4-8 4zM6 11l8 4M14 11l-8 4"/></svg></button>
+        <button class="tb toggle" data-toggle="shadow" title="Shadows"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="4"/><ellipse cx="10" cy="16" rx="6" ry="1.6" fill="currentColor" stroke="none" opacity=".6"/></svg></button>
+        <button class="tb toggle" data-toggle="ortho" title="Orthographic / perspective (Numpad 5)"><svg viewBox="0 0 20 20"><path d="M4 5h12v10H4z"/><path d="M4 5l3 3h6l3-3M4 15l3-3h6l3 3M7 8v4M13 8v4"/></svg></button>
+        <div class="tb-sep"></div>
+        <button class="tb" data-act="sheet" title="Export turnaround sheet: front, side, back, front iso, back iso (Ctrl+Shift+S)"><svg viewBox="0 0 20 20"><rect x="2" y="5" width="4" height="10" rx=".8"/><rect x="8" y="5" width="4" height="10" rx=".8"/><rect x="14" y="5" width="4" height="10" rx=".8"/></svg></button>
+        <button class="tb" data-act="screenshot" title="Save screenshot (Ctrl+S)"><svg viewBox="0 0 20 20"><path d="M3 6h3l1.5-2h5L14 6h3v10H3z"/><circle cx="10" cy="11" r="3"/></svg></button>
+      </div>
+    </div>
+    <footer id="status">
+      <span id="statusText">Ready</span>
+      <span class="spacer"></span>
+      <span>FPS: <b id="stFps">0</b></span>
+      <span>Vertices: <b id="stVerts">0</b> | Polys: <b id="stPolys">0</b></span>
+      <span class="credit" title="3DView 1.0">by Nadhim Al.riyami</span>
+    </footer>
+  </main>
+
+  <!-- ============ RIGHT: ENV / INSPECTOR ============ -->
+  <aside id="right" class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="env">Environment &amp; Lighting</button>
+      <button class="tab" data-tab="insp">Model Inspector</button>
+    </div>
+
+    <div class="tab-body" id="tab-env">
+      <section class="sec">
+        <header>Lighting Controls<span class="hdr-r"><button class="reset-btn" data-reset="lighting" title="Restore defaults"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"/></svg></button><i class="chev"></i></span></header>
+        <div class="sec-body">
+          <div class="slider" data-key="lightYaw" data-min="0" data-max="360" data-step="1" data-unit="°" data-label="Light Rotation (Y-axis)"></div>
+          <div class="slider" data-key="lightPitch" data-min="-90" data-max="90" data-step="1" data-unit="°" data-label="Light Pitch (X-axis)"></div>
+          <div class="slider" data-key="lightIntensity" data-min="0" data-max="5" data-step="0.1" data-label="Intensity"></div>
+          <div class="row"><label>Environment Map (IBL)</label><label class="switch"><input type="checkbox" id="chkIbl" checked><span></span></label></div>
+          <select id="envSel" class="full"></select>
+        </div>
+      </section>
+
+      <section class="sec collapsed">
+        <header>Color Grade<span class="hdr-r"><button class="reset-btn" data-reset="grade" title="Restore defaults"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"/></svg></button><i class="chev"></i></span></header>
+        <div class="sec-body">
+          <div class="row"><label>Tone mapping</label>
+            <select id="toneSel"><option value="neutral">Khronos PBR Neutral</option><option value="aces">ACES Filmic</option><option value="agx">AgX</option><option value="none">Linear (no tone map)</option></select>
+          </div>
+          <div class="slider" data-key="ev" data-min="-4" data-max="4" data-step="0.05" data-unit=" EV" data-label="Exposure"></div>
+          <div class="slider" data-key="contrast" data-min="0.5" data-max="1.5" data-step="0.01" data-label="Contrast"></div>
+          <div class="slider" data-key="saturation" data-min="0" data-max="2" data-step="0.01" data-label="Saturation"></div>
+          <div class="slider" data-key="temperature" data-min="-100" data-max="100" data-step="1" data-label="Temperature"></div>
+          <div class="slider" data-key="wbTint" data-min="-100" data-max="100" data-step="1" data-label="Tint"></div>
+        </div>
+      </section>
+
+      <section class="sec collapsed">
+        <header>Environment &amp; Render Options<span class="hdr-r"><button class="reset-btn" data-reset="render" title="Restore defaults"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"/></svg></button><i class="chev"></i></span></header>
+        <div class="sec-body">
+          <div class="row"><label>Light color</label><input type="color" id="lightColor" value="#ffffff"></div>
+          <div class="slider" data-key="envIntensity" data-min="0" data-max="3" data-step="0.05" data-label="Environment intensity"></div>
+          <div class="slider" data-key="envRotation" data-min="0" data-max="360" data-step="1" data-unit="°" data-label="Environment rotation"></div>
+          <div class="row"><label>Rotate env with light</label><label class="switch"><input type="checkbox" id="chkEnvFollow"><span></span></label></div>
+          <div class="row"><label>Background</label>
+            <select id="bgSel"><option value="solid">Solid</option><option value="gradient">Gradient</option><option value="env">Environment (blurred)</option><option value="envsharp">Environment (sharp)</option></select>
+          </div>
+          <div class="row"><label>Background color</label><input type="color" id="bgColor" value="#1c1c1c"></div>
+          <div class="slider" data-key="fov" data-min="10" data-max="90" data-step="1" data-unit="°" data-label="Field of view"></div>
+          <div class="row"><label>Up axis</label>
+            <select id="upSel"><option value="y">Y-up (default)</option><option value="z">Z-up → Y-up</option></select>
+          </div>
+          <div class="row"><label>Place on ground &amp; center</label><label class="switch"><input type="checkbox" id="chkCenter" checked><span></span></label></div>
+          <p class="tip">Tip: <kbd>Shift</kbd> + drag in the viewport rotates the light (like Substance Painter).</p>
+        </div>
+      </section>
+
+      <section class="sec grow">
+        <header>Object Hierarchy<i class="chev"></i></header>
+        <div class="sec-body">
+          <div class="row small"><label class="chk"><input type="checkbox" id="chkBones"><span>Show bones</span></label><button class="link" id="btnShowAll">Show all</button></div>
+          <div id="tree" class="tree"><div class="muted">No model loaded</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="tab-body hidden" id="tab-insp">
+      <section class="sec">
+        <header>Model<i class="chev"></i></header>
+        <div class="sec-body"><div id="inspModel" class="kv"><div class="muted">No model loaded</div></div></div>
+      </section>
+      <section class="sec">
+        <header>Selection<i class="chev"></i></header>
+        <div class="sec-body"><div id="inspSel" class="kv"><div class="muted">Click a mesh in the hierarchy or viewport</div></div></div>
+      </section>
+      <section class="sec">
+        <header>Material Slots<i class="chev"></i></header>
+        <div class="sec-body"><div id="inspMats"></div></div>
+      </section>
+      <section class="sec">
+        <header>PBR Overrides<span class="hdr-r"><button class="reset-btn" data-reset="pbr" title="Restore defaults"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5V5h2.5"/></svg></button><i class="chev"></i></span></header>
+        <div class="sec-body">
+          <div class="row"><label>Base color tint</label><input type="color" id="tintColor" value="#ffffff"></div>
+          <div class="slider" data-key="roughMul" data-min="0" data-max="2" data-step="0.01" data-label="Roughness map multiplier"></div>
+          <div class="slider" data-key="metalMul" data-min="0" data-max="2" data-step="0.01" data-label="Metallic map multiplier"></div>
+          <div class="slider" data-key="baseRough" data-min="0" data-max="1" data-step="0.01" data-label="Base roughness (no map)"></div>
+          <div class="slider" data-key="baseMetal" data-min="0" data-max="1" data-step="0.01" data-label="Base metallic (no map)"></div>
+          <div class="slider" data-key="normalStrength" data-min="0" data-max="3" data-step="0.05" data-label="Normal strength"></div>
+          <div class="slider" data-key="aoStrength" data-min="0" data-max="2" data-step="0.05" data-label="AO strength"></div>
+          <div class="slider" data-key="emissive" data-min="0" data-max="10" data-step="0.1" data-label="Emissive intensity"></div>
+          <div class="row"><label>Flip normal green (DirectX)</label><label class="switch"><input type="checkbox" id="chkFlipY"><span></span></label></div>
+          <div class="row"><label>Alpha cutout (albedo alpha)</label><label class="switch"><input type="checkbox" id="chkAlpha"><span></span></label></div>
+          
+        </div>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-card"><div id="modalBody"></div><div class="modal-foot"><button class="btn accent" id="modalOk">OK</button></div></div></div>
+<input type="file" id="devFile" class="hidden" multiple>
+<script src="app.js"></script>
+</body>
+</html>

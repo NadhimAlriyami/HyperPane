@@ -1,0 +1,142 @@
+// HyperPane - Designed by Nadhim Al.riyami
+// Git helpers: create a repository, commit, browse history, restore one file from an old commit, undo a commit.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace HyperPane
+{
+    static class GitTools
+    {
+        /// <summary>Runs git in a folder and returns everything it printed. code = exit code (-1 when git could not start).</summary>
+        static string Run(string root, string args, out int code)
+        {
+            code = -1;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("git", "-c core.quotepath=false " + args);
+                psi.WorkingDirectory = root; psi.UseShellExecute = false; psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
+                psi.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
+                psi.EnvironmentVariables["GIT_EDITOR"] = "true";
+                using (Process p = Process.Start(psi))
+                {
+                    System.Threading.Tasks.Task<string> err = p.StandardError.ReadToEndAsync();
+                    string o = p.StandardOutput.ReadToEnd();
+                    if (!p.WaitForExit(60000)) { try { p.Kill(); } catch { } return "Git took too long and was stopped."; }
+                    code = p.ExitCode;
+                    string e = err.Result;
+                    return (o + (e.Length > 0 ? (o.Length > 0 ? "\n" : "") + e : "")).TrimEnd();
+                }
+            }
+            catch (Exception ex) { return "Could not run git: " + ex.Message + "\nIs Git installed?"; }
+        }
+
+        static string FirstLine(string s) { int i = s.IndexOf('\n'); return (i < 0 ? s : s.Substring(0, i)).Trim(); }
+
+        public static void Init(MainWindow host, string dir)
+        {
+            if (!Ui.Confirm(host, "Create Git repository", "Start keeping versions of this folder?\n\n" + dir + "\n\nThis only adds a hidden .git folder inside it. Nothing is uploaded anywhere.", "Create")) return;
+            int c; string o = Run(dir, "init", out c);
+            host.Toast(c == 0 ? "Git repository created. Next: right-click → Git → Commit changes to save the first version." : "Git failed: " + FirstLine(o));
+            host.RefreshActive();
+        }
+
+        public static void Commit(MainWindow host, string root)
+        {
+            int c; string st = Run(root, "status --porcelain", out c);
+            if (c != 0) { Ui.Choose(host, "Git", st, "OK"); return; }
+            int n = st.Length == 0 ? 0 : st.Split('\n').Length;
+            if (n == 0) { host.Toast("Nothing to commit: no changes since the last version."); return; }
+            string msg = Ui.Prompt(host, "Commit changes", "Describe this version  (" + n.ToString("N0") + " changed files will be saved)", "update");
+            if (msg == null || msg.Trim().Length == 0) return;
+            int c1; string o1 = Run(root, "add -A", out c1);
+            if (c1 != 0) { Ui.Choose(host, "Git", o1, "OK"); return; }
+            int c2; string o2 = Run(root, "commit -m \"" + msg.Trim().Replace("\"", "'") + "\"", out c2);
+            if (c2 != 0)
+            {
+                if (o2.IndexOf("tell me who you are", StringComparison.OrdinalIgnoreCase) >= 0 || o2.IndexOf("identity unknown", StringComparison.OrdinalIgnoreCase) >= 0)
+                    o2 += "\n\nTell Git who you are, once, in the Terminal:\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"";
+                Ui.Choose(host, "Git", o2, "OK"); return;
+            }
+            host.Toast("Saved a new version: " + FirstLine(o2));
+            host.RefreshActive();
+        }
+
+        public static void History(MainWindow host, string root, string path)
+        {
+            string rel = null;
+            if (path != null && path.Length > root.Length + 1) rel = path.Substring(root.Length + 1).Replace('\\', '/');
+            bool isFile = path != null && File.Exists(path);
+            Window d = Ui.Dialog(host, "Git history — " + (rel ?? Path.GetFileName(root.TrimEnd('\\'))), 1000, 640);
+            DockPanel dock = new DockPanel(); dock.Margin = new Thickness(14);
+            TextBlock hint = Ui.Label(isFile ? "Pick a version. The box shows what it changed. You can put this file back as it was in that version."
+                                             : "Pick a version. The box shows what it changed. To put one file back, select that single file in the file list and open Git history from it.", true);
+            hint.TextWrapping = TextWrapping.Wrap; hint.Margin = new Thickness(0, 0, 0, 8);
+            DockPanel.SetDock(hint, Dock.Top); dock.Children.Add(hint);
+            ListBox list = new ListBox(); list.Height = 230; list.Margin = new Thickness(0, 0, 0, 8);
+            DockPanel.SetDock(list, Dock.Top); dock.Children.Add(list);
+
+            StackPanel bp = new StackPanel(); bp.Orientation = Orientation.Horizontal; bp.HorizontalAlignment = HorizontalAlignment.Right; bp.Margin = new Thickness(0, 10, 0, 0);
+            DockPanel.SetDock(bp, Dock.Bottom); dock.Children.Add(bp);
+            TextBox box = new TextBox(); box.IsReadOnly = true; box.FontFamily = new System.Windows.Media.FontFamily("Consolas"); box.FontSize = 12.5;
+            box.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; box.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto; box.TextWrapping = TextWrapping.NoWrap;
+            dock.Children.Add(box);
+
+            List<string> hashes = new List<string>();
+            Action reload = delegate
+            {
+                int code; string args = "log --date=short --pretty=format:%h%x09%ad%x09%an%x09%s -n 400" + (rel != null ? (isFile ? " --follow" : "") + " -- \"" + rel + "\"" : "");
+                string o = Run(root, args, out code);
+                list.Items.Clear(); hashes.Clear();
+                if (code != 0) { box.Text = o; return; }
+                foreach (string line in o.Split('\n'))
+                {
+                    string[] parts = line.TrimEnd('\r').Split('\t');
+                    if (parts.Length < 4) continue;
+                    hashes.Add(parts[0]); list.Items.Add(parts[0] + "    " + parts[1] + "    " + parts[3] + "     (" + parts[2] + ")");
+                }
+                if (hashes.Count == 0) box.Text = "No saved versions yet. Use right-click → Git → Commit changes to save the first one.";
+                else list.SelectedIndex = 0;
+            };
+            list.SelectionChanged += delegate
+            {
+                int i = list.SelectedIndex; if (i < 0 || i >= hashes.Count) return;
+                int cs; box.Text = Run(root, "show --stat --date=short " + hashes[i], out cs);
+            };
+
+            Button copy = new Button(); copy.Content = "Copy hash"; copy.Padding = new Thickness(14, 6, 14, 6);
+            copy.Click += delegate { int i = list.SelectedIndex; if (i >= 0 && i < hashes.Count) { try { Clipboard.SetText(hashes[i]); host.Toast("Copied " + hashes[i]); } catch { } } };
+            Button restore = new Button(); restore.Content = "Restore this file from the selected version"; restore.Padding = new Thickness(14, 6, 14, 6); restore.Margin = new Thickness(8, 0, 0, 0);
+            restore.Visibility = isFile ? Visibility.Visible : Visibility.Collapsed;
+            restore.Click += delegate
+            {
+                int i = list.SelectedIndex; if (i < 0 || i >= hashes.Count) return;
+                if (!Ui.Confirm(d, "Restore this file", "Put back “" + Path.GetFileName(path) + "” as it was in version " + hashes[i] + "?\n\nThe file on disk is replaced. If your current version was never committed, it cannot be brought back.", "Restore")) return;
+                int cr; string r = Run(root, "checkout " + hashes[i] + " -- \"" + rel + "\"", out cr);
+                if (cr == 0) host.Toast("Restored " + Path.GetFileName(path) + " from " + hashes[i]); else { host.Toast("Restore failed: " + FirstLine(r)); box.Text = r; }
+                host.RefreshActive();
+            };
+            Button revert = new Button(); revert.Content = "Undo this commit"; revert.Padding = new Thickness(14, 6, 14, 6); revert.Margin = new Thickness(8, 0, 0, 0);
+            revert.Click += delegate
+            {
+                int i = list.SelectedIndex; if (i < 0 || i >= hashes.Count) return;
+                if (!Ui.Confirm(d, "Undo this commit", "Add a new commit that undoes version " + hashes[i] + ".\n\nYour history stays; nothing is erased. If you have uncommitted changes in the same files, Git may refuse.", "Undo commit")) return;
+                int cv; string r = Run(root, "revert --no-edit " + hashes[i], out cv);
+                if (cv != 0) { int ca; Run(root, "revert --abort", out ca); box.Text = r; host.Toast("Could not undo it. Nothing was changed."); }
+                else { host.Toast("Commit undone"); reload(); host.RefreshActive(); }
+            };
+            Button close = new Button(); close.Content = "Close"; close.Padding = new Thickness(14, 6, 14, 6); close.Margin = new Thickness(8, 0, 0, 0);
+            close.Click += delegate { d.Close(); };
+            bp.Children.Add(copy); bp.Children.Add(restore); bp.Children.Add(revert); bp.Children.Add(close);
+            d.Content = dock;
+            d.Loaded += delegate { reload(); };
+            d.ShowDialog();
+        }
+    }
+}
