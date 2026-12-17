@@ -4,6 +4,10 @@
 
 Open source under the MIT licence (see `LICENSE.txt`). Everything needed to change and rebuild it is in this folder.
 
+![HyperPane main window](docs/screenshot-main.png)
+
+![Quick Look folder summary](docs/screenshot-2.png)
+
 ## Run / build
 
 | What | How |
