@@ -1,0 +1,7 @@
+*.log
+*.bak
+installer/Output/
+bin/
+obj/
+.vs/
+HyperPane.exe
