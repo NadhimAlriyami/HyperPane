@@ -105,7 +105,17 @@ Zero-pad numbers. Tags work in every text box: `<Name> <Ext> <FullName> <Counter
 - **Transfer queue** – copy / move / zip-extract in the background with speed graph, pause / resume / cancel, conflict rules (Ask, Skip, Overwrite if newer, Auto-rename); unfinished jobs survive a restart (they come back paused).
 - **Tools** – bulk rename with live preview (find/replace, regex, `{n:000}` patterns), MD5 / SHA-256 checksums with verify, duplicate finder, folder sync / diff, image converter (PNG/JPG/BMP/TIFF/GIF + resize), compress to zip, open terminal here, embedded mini terminal (Ctrl+`).
 - **Windows integration** – start with Windows (`--minimized`), close / minimize to tray, tray menu, global summon hotkey (default Ctrl+Alt+E), single instance, default-file-manager switch, "Open in HyperPane" folder menu.
-- **Settings (Ctrl+,)** – searchable; themes (Dark / Midnight / OLED), accent colour, density, font; shortcut remapper with conflict detection and keymap export / import; About & credits.
+- **Settings (Ctrl+,)** – searchable; dark and light themes (Dark / Midnight / OLED / light), accent colour, density, font; shortcut remapper with conflict detection and keymap export / import; About & credits.
+
+## Added since the first version
+
+- **Web tabs** – a built-in browser (Edge WebView2) in a tab, with tabs inside the tab, tab colours, workspaces that remember them, a default download folder and zoom. Show a web page beside a folder, or a folder beside a web page.
+- **Quick Look (Space)** – images scaled to fit the window, video and audio, 3D models (FBX, OBJ, glTF), and a folder summary: total size, file types by size, largest and most recent files, newest pictures.
+- **Inspector for several items and folders** – selecting many files, or one folder, shows a thumbnail grid of what is inside.
+- **Clean metadata** – removes camera, GPS, author, software and hidden data from images, Office and OpenDocument files, MP3, video and plain text; clears AI marks and chatbot phrases; can stamp your own author, copyright and title instead.
+- **Optimize, convert, join and reverse** – smaller images and videos, format conversion, and joining or reversing videos.
+- **Audio balance for games** – sorts files into sound effects, music and speech, measures loudness, and exports balanced WAV or OGG.
+- **Miller columns, quick recycle button, linked panes, spring-loaded folders, folder merge, undo, vault, links and archive browsing.**
 
 ## Not in 1.0 (honest list)
 
@@ -114,7 +124,7 @@ Zero-pad numbers. Tags work in every text box: `<Name> <Ext> <FullName> <Counter
 - One main window ("New Tab" instead of "New Window").
 - Git Bash / PowerShell in the mini terminal run one command at a time (not an interactive console). Use "Open terminal here" for a full one.
 - FBX polygon counts and video codec names are not read (OBJ counts and average bitrate are).
-- Archive extraction is zip only. File conversion is images only.
+- Archive extraction is zip only.
 - Tags live in HyperPane's database keyed by path; they follow renames and moves done inside HyperPane, not ones done elsewhere.
 
 ## Default shortcuts (all remappable)
