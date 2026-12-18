@@ -35,8 +35,9 @@ Open source under the MIT licence (see `LICENSE.txt`). Everything needed to chan
 - **3D preview** – see FBX, OBJ and glTF models without opening any app, built into HyperPane.
 
 ### Organising
+- **Colour** – give files and folders a colour from the right-click menu; it shows in Miller columns.
 - **Star** for files you want to find again, and **tags** (coloured labels, several per file, with smart folders in the sidebar).
-- **New folder with selection**, **bulk rename** (find and replace, regex, counters, many tags and presets, with undo) and **favorites** at the top of the sidebar.
+- **Copy name / copy path**, **invert selection** and **new folder with selection**, **bulk rename** (find and replace, regex, counters, many tags and presets, with undo) and **favorites** at the top of the sidebar.
 - **Custom commands** – your own programs and scripts in the right-click menu.
 - **Edit in your own app** – open each kind of file in the editor you prefer.
 
@@ -56,7 +57,13 @@ Open source under the MIT licence (see `LICENSE.txt`). Everything needed to chan
 - **Balance audio** – makes game sounds equally loud for your target platform, sorting files into sound effects, music and speech, and exports WAV or OGG.
 - **Browse inside archives** (.zip, .7z, .rar, .tar), **checksums** (MD5, SHA-256), **find duplicates** and **folder sync**.
 - **Vault** – a private encrypted drive in a single file, protected by Windows BitLocker.
-- **Rescue tools** that protect your work and your disk.
+- **Share with phone** – share the open folder over your Wi-Fi so a phone on the same network can browse and download from it.
+- **Quick zip** – "Compress to .zip" from the right-click menu, no window.
+- **Export folder tree to CSV** – a button next to the path bar saves the folder structure as a spreadsheet file, one column per folder level (separator chosen in Settings).
+- **Image tools** – resize, trim and slice pictures.
+- **Find big and old files**, **folder snapshots** (save a folder's state and compare later) and **compare two files**.
+- **Asset check** – scans a folder for Unity `.meta` problems, bad names and huge textures.
+- **Rescue tools** – recent actions with restore (undo, overwritten files), an optional back up (off until you set it up in Settings) and a performance report.
 - **Terminal** – a command line that starts in the folder you are viewing, and an embedded mini terminal.
 
 ### Windows integration and settings
