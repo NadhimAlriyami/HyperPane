@@ -8,6 +8,61 @@ Open source under the MIT licence (see `LICENSE.txt`). Everything needed to chan
 
 ![Quick Look folder summary](docs/screenshot-2.png)
 
+## Features
+
+**Current version: 1.3.7.** Everything below can be reached from the right-click menu, the quick bar icons or the command palette, so no shortcut has to be memorised. Every feature that can be switched off has an on/off setting, and Settings > Guide explains each one.
+
+### Getting around
+- **Tabs** – each tab is its own folder view. Pin, lock to a folder, colour-code, rename, duplicate, drag to reorder, reopen the last closed tab. The session restores when you start the app.
+- **Panes** – split a tab into single, dual or quad panes and copy between folders without switching.
+- **Path bar** – every folder name is a button, with a drop-down of its subfolders; click the empty space to type or paste a path.
+- **Command palette** – type a few letters to find any tab, workspace, favorite, recent folder or command.
+- **Workspaces** – save the open tabs and pane layouts under a name and load them later; update them automatically, export and import them, and open them from the tray menu.
+
+### Views
+- **Details table, thumbnail grid and Miller columns** – three ways to see a folder: a table with choosable columns (including Dimensions and Duration), a thumbnail grid with adjustable size, or cascading columns that keep the whole path visible.
+- **Flat view and search** – flat view lists every file from all subfolders (up to 400,000); search keeps only the files that match, with filters for type, size, date and tag (`ext:png,fbx`, `size:>100MB`, `modified:today`, `tag:urgent`, regex).
+- **Saved searches** – a folder plus its search text and filters, repeated with one click.
+- **Expand folders in place** – look inside a folder without leaving the one you are in.
+- **Folder sizes and size bars** – folder sizes worked out in the background with a soft bar behind each size.
+- **Keep folders on top** and **markers on thumbnails** that show what a file is without opening it.
+
+### Selecting and previewing
+- **Box selection** and **select by pattern** for picking many files at once.
+- **Quick Look (Space)** – a large preview of images (scaled to fit the window), video, music, text, PDF, Office documents and 3D models. On a folder it shows a summary: total size, file types by size, the largest and most recently changed files, and the newest pictures.
+- **Inspector** – preview and facts about whatever is selected, including a thumbnail grid when you select several items or a folder, plus notes and a checklist for the current folder.
+- **Properties** – one window with location, size, dates, video and audio details, attributes, tags and checksums.
+- **3D preview** – see FBX, OBJ and glTF models without opening any app, built into HyperPane.
+
+### Organising
+- **Star** for files you want to find again, and **tags** (coloured labels, several per file, with smart folders in the sidebar).
+- **New folder with selection**, **bulk rename** (find and replace, regex, counters, many tags and presets, with undo) and **favorites** at the top of the sidebar.
+- **Custom commands** – your own programs and scripts in the right-click menu.
+- **Edit in your own app** – open each kind of file in the editor you prefer.
+
+### Copying, moving and deleting
+- **Drag and drop** that decides between move and copy, asks before moving, and opens folders you hover over (spring-loaded folders).
+- **Folder merge** that asks how to combine folders with the same name instead of overwriting.
+- **Linked panes** – two panes showing two copies of a tree (a project and its backup) follow each other.
+- **Transfer queue** – copy, move and extract in the background with progress, pause, resume, cancel and conflict rules; unfinished jobs survive a restart.
+- **Undo**, three levels of delete (Recycle Bin, permanent, secure wipe) and a **red quick-recycle button** next to the path bar.
+- **Links** – create junctions and symbolic links from the menu.
+
+### Tools
+- **Web tabs** – a browser in a normal HyperPane tab (Microsoft Edge engine) with tabs inside the tab, tab colours, saved sign-ins, a default download folder and zoom. Show a web page beside a folder, or a folder beside a web page.
+- **Clean metadata** – removes GPS, camera, author, software, edit history and hidden data from images, Office and OpenDocument files, MP3, video and plain text, and clears AI marks (prompts, generator names) and chatbot phrases. You can stamp your own author, copyright and title instead, and choose file dates, saving mode and suffix.
+- **Convert and optimize** – change the format of images, video and audio, or make them smaller; originals are never changed.
+- **Join and reverse videos**, straight from the right-click menu.
+- **Balance audio** – makes game sounds equally loud for your target platform, sorting files into sound effects, music and speech, and exports WAV or OGG.
+- **Browse inside archives** (.zip, .7z, .rar, .tar), **checksums** (MD5, SHA-256), **find duplicates** and **folder sync**.
+- **Vault** – a private encrypted drive in a single file, protected by Windows BitLocker.
+- **Rescue tools** that protect your work and your disk.
+- **Terminal** – a command line that starts in the folder you are viewing, and an embedded mini terminal.
+
+### Windows integration and settings
+- Starts with Windows, lives in the tray, has a global summon hotkey (default Ctrl+Alt+E), runs as a single instance and adds "Open in HyperPane" to the folder menu. It runs next to Windows Explorer and does not replace it.
+- Settings: dark and light themes (Dark, Midnight, OLED and light), accent colour, density, font, remappable shortcuts with conflict detection, and a quick bar of one-click icons.
+
 ## Run / build
 
 | What | How |
@@ -94,37 +149,14 @@ Zero-pad numbers. Tags work in every text box: `<Name> <Ext> <FullName> <Counter
 <Date-yyyyMMdd> <Time> <CDate> <NowDate> <NowTime> <Size> <SizeB> <Width> <Height> <Left-3> <Right-3> <Mid-2-6> <FLetter>
 <Rnd4> <Clipboard>`. Counter setup: start, step, digits / auto padding, restart per folder. Presets and Undo are in the window.
 
-## What is in version 1.0
-
-- **Tabs & workspaces** – pin, lock to a folder, colour-code, rename, duplicate; session auto-restore; named workspaces (save / load / default / export & import `.json`), also in the tray menu.
-- **Chip filter bar** – `.mp3 .png` (typed directly), `ext:png,fbx` `size:>100MB` `size:1MB..50MB` `modified:today|week|>30d|<7d|2026-01-31` `tag:urgent` `type:dir` `regex:^IMG_`, free text, regex toggle.
-- **Views** – virtualized details table (Name, Size, File Age, Ext, Modified, Git; right-click the header to choose columns), Miller columns, single / dual / quad panes, Flat view (flatten all subfolders, up to 400,000 files).
-- **Breadcrumbs** – click a segment, `›` lists its subfolders, click empty space (Ctrl+L) to type or paste a path.
-- **Sidebar** – favorites, drives with capacity bars, tag smart folders, OneDrive / Google Drive / Dropbox folders, saved network (SMB / WSL) paths, recent folders.
-- **Inspector** – zoomable image preview, syntax-coloured code preview, scrubbable audio/video player, metadata (resolution, duration, bitrate, line count, OBJ vertex/face count), tags, per-folder notes + checklist stored in the database (optional export to `HyperPane-notes.md`).
-- **Transfer queue** – copy / move / zip-extract in the background with speed graph, pause / resume / cancel, conflict rules (Ask, Skip, Overwrite if newer, Auto-rename); unfinished jobs survive a restart (they come back paused).
-- **Tools** – bulk rename with live preview (find/replace, regex, `{n:000}` patterns), MD5 / SHA-256 checksums with verify, duplicate finder, folder sync / diff, image converter (PNG/JPG/BMP/TIFF/GIF + resize), compress to zip, open terminal here, embedded mini terminal (Ctrl+`).
-- **Windows integration** – start with Windows (`--minimized`), close / minimize to tray, tray menu, global summon hotkey (default Ctrl+Alt+E), single instance, default-file-manager switch, "Open in HyperPane" folder menu.
-- **Settings (Ctrl+,)** – searchable; dark and light themes (Dark / Midnight / OLED / light), accent colour, density, font; shortcut remapper with conflict detection and keymap export / import; About & credits.
-
-## Added since the first version
-
-- **Web tabs** – a built-in browser (Edge WebView2) in a tab, with tabs inside the tab, tab colours, workspaces that remember them, a default download folder and zoom. Show a web page beside a folder, or a folder beside a web page.
-- **Quick Look (Space)** – images scaled to fit the window, video and audio, 3D models (FBX, OBJ, glTF), and a folder summary: total size, file types by size, largest and most recent files, newest pictures.
-- **Inspector for several items and folders** – selecting many files, or one folder, shows a thumbnail grid of what is inside.
-- **Clean metadata** – removes camera, GPS, author, software and hidden data from images, Office and OpenDocument files, MP3, video and plain text; clears AI marks and chatbot phrases; can stamp your own author, copyright and title instead.
-- **Optimize, convert, join and reverse** – smaller images and videos, format conversion, and joining or reversing videos.
-- **Audio balance for games** – sorts files into sound effects, music and speech, measures loudness, and exports balanced WAV or OGG.
-- **Miller columns, quick recycle button, linked panes, spring-loaded folders, folder merge, undo, vault, links and archive browsing.**
-
-## Not in 1.0 (honest list)
+## Not included (honest list)
 
 - No NTFS MFT / Everything index: search is the live filter plus Flat view of the current folder, not an instant whole-disk index.
 - No built-in SFTP / FTP client and no cloud API login. Cloud = the locally synced folders; network = UNC/SMB paths.
 - One main window ("New Tab" instead of "New Window").
 - Git Bash / PowerShell in the mini terminal run one command at a time (not an interactive console). Use "Open terminal here" for a full one.
 - FBX polygon counts and video codec names are not read (OBJ counts and average bitrate are).
-- Archive extraction is zip only.
+- Archives open like folders (.zip, .7z, .rar, .tar), but compressing creates zip files only.
 - Tags live in HyperPane's database keyed by path; they follow renames and moves done inside HyperPane, not ones done elsewhere.
 
 ## Default shortcuts (all remappable)
